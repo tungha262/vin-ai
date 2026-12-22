@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luyện thi AI Thực chiến</title>
+<meta name="claude:search" content="Web luyện thi năng lực đầu vào cho chương trình đào tạo AI: thi thử 60 câu 90 phút theo 4 module Toán, Lập trình và dữ liệu, AI và sản phẩm, Logic và đạo đức, luyện theo chủ đề với đáp án ngay, ôn lại câu sai và sổ tay kiến thức có công thức. Mỗi câu có lời giải chi tiết từng bước và giải thích vì sao các phương án khác sai. Giao diện kiểu ứng dụng di động với thanh tab dưới, nền đá xám và điểm nhấn đỏ gạch, giống một app ôn thi trắc nghiệm.">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Luyện thi AI">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">Luyện thi AI</a>
+  <span id="topinfo" class="topinfo"></span>
+</header>
+<main id="view" tabindex="-1"><p class="loading">Đang tải đề…</p></main>
+<nav class="tabs" id="tabs" aria-label="Điều hướng">
+  <a href="#" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Tổng quan</span></a>
+  <a href="#luyen" data-tab="luyen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4zM8 12l3 3 5-6"/></svg><span>Luyện</span></a>
+  <a href="#thi" data-tab="thi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Thi thử</span></a>
+  <a href="#kien-thuc" data-tab="kien-thuc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></svg><span>Kiến thức</span></a>
+  <a href="#cau-sai" data-tab="cau-sai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg><span>Câu sai</span><i id="wrongBadge" hidden></i></a>
+</nav>
+<div id="sheet" class="sheet" hidden></div>
+<div id="dlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box"><p id="dlgT"></p><div class="row"><button type="button" class="btn" data-act="dlg-no">Huỷ</button><button type="button" class="btn pri" data-act="dlg-ok" id="dlgOk">Đồng ý</button></div></div>
+</div>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+<script defer src="data/kienthuc.js"></script>
+<script defer src="data/A.js"></script>
+<script defer src="data/B.js"></script>
+<script defer src="data/C.js"></script>
+<script defer src="data/D.js"></script>
+<script defer src="data/tuluan.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>
