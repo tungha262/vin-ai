@@ -327,7 +327,7 @@ $$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\ri
 
 {key: 'law', m: 'D', name: 'Dữ liệu cá nhân & pháp lý', cd: ['cd-T12'], html: R`
 <h3>Khung pháp lý Việt Nam</h3>
-<ul><li><b>Nghị định 13/2023/NĐ-CP</b> về bảo vệ dữ liệu cá nhân (hiệu lực 1/7/2023) và <b>Luật Bảo vệ dữ liệu cá nhân 2025</b> (hiệu lực 1/1/2026).</li>
+<ul><li><b>Luật Bảo vệ dữ liệu cá nhân</b> (91/2025/QH15) và <b>Nghị định 356/2025/NĐ-CP</b> hướng dẫn luật, hiệu lực 1/1/2026, thay thế Nghị định 13/2023/NĐ-CP.</li>
 <li>Dữ liệu cá nhân <b>cơ bản</b>: họ tên, ngày sinh, số điện thoại, email… Dữ liệu <b>nhạy cảm</b>: sức khỏe, sinh trắc học, vị trí, tài chính, tôn giáo, chính trị, đời sống tình dục, tiền án… cần bảo vệ chặt hơn.</li></ul>
 <h3>Nguyên tắc cốt lõi (tương đồng GDPR)</h3>
 <ol><li><b>Hợp pháp, minh bạch</b>: thông báo rõ mục đích, phạm vi xử lý.</li>
@@ -341,7 +341,7 @@ $$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\ri
 <h3>Kỹ thuật bảo vệ</h3>
 <ul><li><b>Giả danh hóa</b> (thay tên bằng mã) vẫn còn là dữ liệu cá nhân vì có thể liên kết lại. <b>Ẩn danh hóa</b> không thể định danh lại.</li>
 <li>Xóa cột tên không đủ: số điện thoại, địa chỉ, tổ hợp tuổi + khu vực + nghề vẫn định danh được.</li>
-<li>Vi phạm, lộ lọt dữ liệu: Nghị định 13 yêu cầu thông báo cơ quan chuyên trách (Bộ Công an, A05) trong <b>72 giờ</b>.</li></ul>`},
+<li>Lộ, mất dữ liệu: báo nội bộ ngay, khoanh vùng, lưu bằng chứng, rồi thông báo cơ quan chuyên trách và người bị ảnh hưởng đúng thời hạn luật định. Mốc hay gặp là <b>72 giờ</b> kể từ khi phát hiện.</li></ul>`},
 
 {key: 'ethics', m: 'D', name: 'Đạo đức & an toàn AI', cd: ['cd-T12'], html: R`
 <h3>Công bằng</h3>

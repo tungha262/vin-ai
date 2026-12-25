@@ -88,7 +88,7 @@ let cd = {state: 'idle', bytes: 0, err: '', saved: 0};
 
 function reindex() { BYID = {}; BANK.forEach(q => { BYID[q.id] = q; }); }
 function addMine() {
-  const raw = [].concat(window.BANK_A || [], window.BANK_B || [], window.BANK_C || [], window.BANK_D || [], window.BANK_TL || []);
+  const raw = [].concat(window.BANK_A || [], window.BANK_B || [], window.BANK_C || [], window.BANK_D || [], window.BANK_TL || [], window.BANK_CT || []);
   raw.forEach(q => {
     const t = TOPICS[q.t] || {};
     BANK.push(Object.assign({src: 'mine', fmt: 'html', lv: 2, type: 'mcq', pts: 1}, q, {id: 'M-' + q.id, m: q.m || t.m || 'C'}));
@@ -357,7 +357,7 @@ function startPractice(o) {
     pool = pool.slice(0, o.n);
   }
   if (!pool.length) { alertBox(o.mode === 'wrong' ? 'Không có câu sai nào trong phạm vi đã chọn.' : 'Không có câu hỏi phù hợp. Hãy chọn thêm module hoặc chủ đề.'); return; }
-  const prac = {ids: pool.map(q => q.id), i: 0, ord: {}, ans: {}, rev: {}, label: o.label || 'Luyện tập', done: false};
+  const prac = {ids: pool.map(q => q.id), i: 0, ord: {}, ans: {}, rev: {}, label: o.label || 'Luyện tập', ct: !!o.ct, done: false};
   pool.forEach(q => { if (q.type === 'mcq') prac.ord[q.id] = shuffle(q.o.map((_, i) => i)); });
   S.prac = prac;
   save();
@@ -397,7 +397,7 @@ function explainHtml(q, o) {
   }
   const src = q.src === 'cd' ? `<p class="small muted" style="margin-top:10px">Câu hỏi từ <a href="${CD_URL}" target="_blank" rel="noopener">AI20K Exam Prep</a> (cộng đồng, tác giả hieubui2409).</p>` : '';
   return `<div class="ex${bad ? ' bad' : ''}"><p class="k"><strong>${head}</strong></p>${q.k ? `<div class="kx">${T(q, 'k')}</div>` : ''}${why ? `<ul class="why">${why}</ul>` : ''}${essay}` +
-    (q.d ? `<details${o.open === false ? '' : ' open'}><summary>Lời giải chi tiết</summary><div class="d">${T(q, 'd')}</div></details>` : '') +
+    (q.d ? `<details${o.open === false ? '' : ' open'}><summary>${q.dt || 'Lời giải chi tiết'}</summary><div class="d">${T(q, 'd')}</div></details>` : '') +
     (q.ref ? `<p class="small muted" style="margin:10px 0 0">Đọc thêm: ${TI(q, q.ref)}</p>` : '') + src + '</div>';
 }
 function qHtml(q, o) {
@@ -433,6 +433,7 @@ function render(opt) {
   let html, tab = 'home';
   document.body.classList.remove('exam');
   if (h === 'luyen') { html = vPractice(); tab = 'luyen'; }
+  else if (h === 'cap-toc') { html = vCram(); tab = 'luyen'; }
   else if (h === 'tu-luan') { html = vEssayList(); tab = 'luyen'; }
   else if (h.startsWith('tl-')) { html = vEssay(h.slice(3)); tab = 'luyen'; }
   else if (h === 'thi') { html = vExamRoute(); tab = 'thi'; }
@@ -463,6 +464,15 @@ function math(el) {
       throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'input']
     });
   } catch (e) { /* để nguyên văn bản */ }
+  fitMath(el);
+}
+/* công thức rộng hơn màn hình: thu nhỏ vừa khung, quá 30% thì vẫn cho vuốt ngang */
+function fitMath(el) {
+  $$('.katex-display', el).forEach(d => {
+    d.style.fontSize = '';
+    const w = d.clientWidth, s = d.scrollWidth;
+    if (w && s > w + 1) d.style.fontSize = Math.max(70, Math.floor(w / s * 98)) + '%';
+  });
 }
 let mermaidP = null;
 function mermaidIn(el) {
@@ -526,6 +536,7 @@ function vHome() {
     </div>
   </section>
   ${resume}
+  <a class="titem" href="#cap-toc" style="margin-bottom:14px"><div><b>Ôn cấp tốc 40 câu</b><div class="small muted">Không tính giờ · mỗi câu kèm công thức và lý thuyết</div></div><span>${cramDone()}/${cramIds().length} ›</span></a>
   <div class="ctas">
     <button type="button" class="cta hot" data-act="mix60"><b>Thi thử 60 câu</b><span>90 phút · đúng tỉ trọng 4 module</span></button>
     <a class="cta" href="#luyen"><b>Luyện theo chủ đề</b><span>Biết đúng sai ngay, có lời giải</span></a>
@@ -657,6 +668,19 @@ function vPractice() {
   <a class="titem" href="#tu-luan"><div><b>Tự luận và code</b><div class="small muted">Viết bài, xem đáp án mẫu, tự chấm theo barem</div></div><span>${BANK.filter(q => q.type === 'essay').length} bài ›</span></a>
   ${cdStatusHtml()}`;
 }
+const cramIds = m => (window.BANK_CT || []).map(q => 'M-' + q.id).filter(id => BYID[id] && (!m || BYID[id].m === m));
+const cramDone = m => cramIds(m).filter(id => S.st[id]).length;
+function vCram() {
+  const all = cramIds(), dn = cramDone(), left = all.filter(id => !S.st[id]);
+  const p = S.prac, live = p && p.ct && !p.done;
+  return `<a class="back" href="#luyen">‹ Luyện tập</a><h1>Ôn cấp tốc trước ngày thi</h1>
+  <p class="muted">${all.length} câu bao quát kiến thức hay gặp, xếp theo thứ tự nên ôn. <b>Không tính giờ.</b> Trả lời xong mỗi câu sẽ hiện công thức cần nhớ, lý thuyết và cách giải từng bước.</p>
+  <div class="card"><div class="bars">${['C', 'B', 'A', 'D'].map(m => { const n = cramIds(m).length, k = cramDone(m); return barHtml(`<b>${m}.</b> ${MODS[m].name}`, k, n, k + '/' + n + ' câu', ''); }).join('')}</div>
+  <div class="row" style="margin-top:16px">${live ? `<a class="btn pri" href="#luyen">Làm tiếp câu ${p.i + 1}/${p.ids.length}</a>` : left.length ? `<button type="button" class="btn pri" data-act="cram" data-v="left">${dn ? 'Làm ' + left.length + ' câu còn lại' : 'Bắt đầu'}</button>` : ''}${dn ? `<button type="button" class="btn" data-act="cram" data-v="all">Làm lại từ đầu</button>` : ''}</div></div>
+  <div class="sec"><h2>Ôn riêng từng module</h2></div>
+  <div class="tlist">${['C', 'B', 'A', 'D'].map(m => `<button type="button" class="titem" style="width:100%;text-align:left" data-act="cram" data-v="${m}"><b>Module ${m} · ${MODS[m].short}</b><span>${cramIds(m).length} câu ›</span></button>`).join('')}</div>
+  <p class="small muted" style="margin-top:14px">Tiến độ tự lưu trên máy này, thoát ra vào lại vẫn làm tiếp được. Câu sai tự vào mục Câu sai.</p>`;
+}
 function vPracSession() {
   const p = S.prac, id = p.ids[p.i], q = BYID[id];
   if (!q) { return `<div class="empty"><b>Đang chờ dữ liệu</b>Câu hỏi này thuộc đề cộng đồng chưa tải xong.</div><div class="row"><button type="button" class="btn" data-act="pquit">Kết thúc phiên</button></div>`; }
@@ -665,14 +689,14 @@ function vPracSession() {
   return `<div class="qmeta" style="margin-bottom:8px"><span class="n">${esc(p.label)}</span><span>Đúng ${ok}/${dn}</span><button type="button" class="flagb" style="margin-left:auto" data-act="pquit">Kết thúc</button></div>
   <div class="eprog"><b style="width:${dn / p.ids.length * 100}%"></b></div>` +
   qHtml(q, {n: p.i + 1, total: p.ids.length, perm: p.ord[id] || [], val: p.ans[id], reveal: rev, mode: 'prac', marks: (S.essay[id] || {}).rub}) +
-  (rev ? `<div class="row" style="margin-bottom:10px"><button type="button" class="btn pri wide" data-act="pnext">${p.i === p.ids.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo ›'}</button></div>` : '');
+  (rev || p.i ? `<div class="row" style="margin-bottom:10px">${p.i ? '<button type="button" class="btn" data-act="pprev">‹ Câu trước</button>' : ''}${rev ? `<button type="button" class="btn pri" data-act="pnext">${p.i === p.ids.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo ›'}</button>` : ''}</div>` : '');
 }
 function vPracDone() {
   const p = S.prac;
   const ok = p.ids.filter(k => BYID[k] && isRight(BYID[k], p.ans[k])).length;
   const wrongIds = p.ids.filter(k => BYID[k] && p.rev[k] && !isRight(BYID[k], p.ans[k]));
   return `<section class="score"><div class="big">${ok}<small> / ${p.ids.length} đúng</small></div><p>${esc(p.label)} · ${pctTxt(ok, p.ids.length)}</p></section>
-  <div class="row" style="margin-bottom:12px">${wrongIds.length ? `<button type="button" class="btn pri" data-act="prac-ids" data-ids="${esc(wrongIds.join(','))}">Làm lại ${wrongIds.length} câu sai</button>` : ''}<button type="button" class="btn dark" data-act="prac-again">Luyện tiếp</button><button type="button" class="btn" data-act="prac-setup">Đổi chủ đề</button></div>
+  <div class="row" style="margin-bottom:12px">${wrongIds.length ? `<button type="button" class="btn pri" data-act="prac-ids" data-ids="${esc(wrongIds.join(','))}">Làm lại ${wrongIds.length} câu sai</button>` : ''}${p.ct ? '<a class="btn dark" href="#cap-toc">Về bộ cấp tốc</a>' : '<button type="button" class="btn dark" data-act="prac-again">Luyện tiếp</button>'}<button type="button" class="btn" data-act="prac-setup">Đổi chủ đề</button></div>
   ${wrongIds.map(id => { const q = BYID[id]; return qHtml(q, {n: p.ids.indexOf(id) + 1, total: p.ids.length, perm: p.ord[id] || [], val: p.ans[id], reveal: true, mode: 'review', open: false}); }).join('')}`;
 }
 
@@ -815,6 +839,14 @@ function act(a, b) {
     case 'prac-ids': startPractice({ids: shuffle(b.dataset.ids.split(',')), label: 'Ôn câu sai'}); return;
     case 'prac-again': { const f = S.pf; startPractice(Object.assign({}, f, {label: S.prac ? S.prac.label : 'Luyện tập'})); return; }
     case 'prac-setup': S.prac = null; save(); render(); return;
+    case 'pprev': if (S.prac.i > 0) { S.prac.i--; save(); render(); scrollTo(0, 0); } return;
+    case 'cram': {
+      const v = b.dataset.v;
+      const ids = v === 'all' ? cramIds() : v === 'left' ? cramIds().filter(id => !S.st[id]) : cramIds(v);
+      const run = () => startPractice({ids, ct: true, label: 'Ôn cấp tốc' + (MODS[v] ? ' · Module ' + v : '')});
+      if (S.prac && !S.prac.done) confirmBox('Bạn đang luyện dở một bộ câu. Kết thúc bộ đó để bắt đầu bộ mới?', 'Bắt đầu bộ mới', run); else run();
+      return;
+    }
     case 'pnext': { const p = S.prac; if (p.i < p.ids.length - 1) p.i++; else p.done = true; save(); render(); scrollTo(0, 0); return; }
     case 'pquit': S.prac.done = true; save(); render(); return;
     case 'essay-rev': { const id = location.hash.slice(4); const e = S.essay[id] = S.essay[id] || {}; e.rev = true; save(); render({keep: true}); return; }
@@ -875,6 +907,7 @@ function bind() {
     if (Date.now() - st < 600 && Math.abs(dx) > 70 && Math.abs(dy) < 45) act(dx < 0 ? 'next' : 'prev');
   }, {passive: true});
   addEventListener('hashchange', () => { S.showResult = true; closeSheet(); route(); });
+  addEventListener('resize', () => fitMath(document));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   addEventListener('load', () => math(document.body));
   addEventListener('claude:export', e => {
